@@ -1,5 +1,6 @@
 -- 00 Bangun ulang database group dari nol
--- Buka file ini di VS Code, pasang koneksi ALP_DEV @ FREEPDB1, tekan F5 (Run Script).
+-- Buka file ini di VS Code, pasang koneksi WONDR_MERCHANT @ FREEPDB1, tekan F5 (Run Script).
+-- User WONDR_MERCHANT dibuat sekali dengan setup/01-wondr-merchant.sql (lihat README bagian "Cara menjalankan").
 -- Harus aman dijalankan berkali-kali: 01-ddl.sql menghapus objek lama dulu (termasuk nama tabel versi sebelum PRD).
 -- 03-test-invalid.sql dan 06-transaksi.sql tidak dipanggil di sini (sengaja memicu error); jalankan terpisah.
 -- File yang belum diisi (hanya komentar) tetap aman dipanggil.

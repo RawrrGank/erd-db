@@ -66,8 +66,32 @@ Diselaraskan dengan kebutuhan prioritas M dan S di PRD bagian 5. Setiap tabel di
 
 ## Cara menjalankan
 
+Database project memakai user sendiri, `WONDR_MERCHANT`, sebagai pemilik semua tabel, view, dan index `MRC_*`.
+
+**Sekali saja: siapkan Oracle dan user project**
+
+1. Jalankan Oracle Database Free di Docker (lewati kalau container sudah ada; ganti `ISI_PASSWORD_ADMIN` dengan password admin buatan sendiri, minimal 8 karakter, huruf besar, huruf kecil, dan angka):
+
+   ```bash
+   docker run -d --name oracle-alp -p 1521:1521 -e ORACLE_PWD=ISI_PASSWORD_ADMIN -v oracle-alp-data:/opt/oracle/oradata container-registry.oracle.com/database/free:23.26.4.0-lite
+   ```
+
+   Tunggu sampai `docker ps` menunjukkan `(healthy)`. Kalau container sudah ada tapi berhenti: `docker start oracle-alp`.
+2. Buat user `WONDR_MERCHANT` dari folder utama repo:
+
+   ```bash
+   docker cp setup/01-wondr-merchant.sql oracle-alp:/tmp/01-wondr-merchant.sql
+   docker exec -it oracle-alp sqlplus / as sysdba "@/tmp/01-wondr-merchant.sql"
+   ```
+
+   Saat muncul `Password baru untuk WONDR_MERCHANT:`, ketik password (tidak tampil di layar) lalu Enter, dan catat. Hasil yang harus terlihat: satu baris `WONDR_MERCHANT  USERS  OPEN` lalu `Setup WONDR_MERCHANT selesai.` Skrip aman dijalankan ulang, misalnya untuk mengganti password. Tanda kutip pada `"@/tmp/..."` wajib di Windows PowerShell.
+3. Di SQL Developer for VS Code, buat koneksi baru: Connection Name `WONDR_MERCHANT @ FREEPDB1`, Hostname `localhost`, Port `1521`, Service Name `FREEPDB1`, Username `WONDR_MERCHANT`, Password dari langkah 2. Klik **Test**, lalu **Save**.
+4. Buka `check/00-cek-koneksi.sql`, pasang koneksi `WONDR_MERCHANT @ FREEPDB1`, tekan **F5**. Harus terlihat `WONDR_MERCHANT`, `FREEPDB1`, `freepdb1`, dan role `DB_DEVELOPER_ROLE`.
+
+**Membangun database project**
+
 1. Pastikan container `oracle-alp` jalan (`docker ps` menunjukkan `(healthy)`).
-2. Buka `db/00-run-all.sql` di VS Code, pasang koneksi `ALP_DEV @ FREEPDB1`, tekan **F5**.
+2. Buka `db/00-run-all.sql` di VS Code, pasang koneksi `WONDR_MERCHANT @ FREEPDB1`, tekan **F5**.
 3. Hasil akhir: `TODO` (salin tabel jumlah baris dari output 00-run-all.sql). Jumlah yang diharapkan dari skrip ini:
 
    | Tabel | Baris (SIM + UJI) |
